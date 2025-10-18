@@ -10,7 +10,7 @@ st.markdown(
     "Los apartados ofrecen explicaciones breves y recursos para profundizar (bibliografía recomendada)."
 )
 
-# Data: simplified causal factors and short metadata (these son resúmenes para la app)
+# Data: simplified causal factors and short metadata (resúmenes para la app)
 causas = [
     {
         "clave": "Debilidad institucional",
@@ -72,7 +72,7 @@ for c in causas:
         elif c['clave'] == "Desigualdad y exclusión social":
             st.write("- Poblaciones que recurren a intermediarios informales para acceder a servicios.")
         elif c['clave'] == "Cultura de la impunidad y normalización":
-            st.write("- Baja denuncia y aceptación de pagos informales como ""costumbre"".)
+            st.write('- Baja denuncia y aceptación de pagos informales como "costumbre".')
 
 # Small visual: simplified CPI score and ranking (example numbers)
 st.header("Indicador de referencia (ejemplo)")
@@ -120,7 +120,7 @@ if st.button('Copiar resumen al portapapeles (navegador)'):
 
 st.download_button('Descargar resumen (.txt)', summary_text, file_name='resumen_causas_corrupcion_peru.txt')
 
-# Sources (recomendadas para profundizar) -- en la app incluimos títulos pero no URLs (puedes añadirlas si lo deseas)
+# Sources
 st.caption('Fuentes recomendadas: Transparency International (CPI), World Bank, estudios académicos sobre corrupción en Perú y reportes periodísticos investigativos.')
 
 st.markdown('---')
