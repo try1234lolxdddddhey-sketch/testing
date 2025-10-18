@@ -1,127 +1,103 @@
 import streamlit as st
-import pandas as pd
-import matplotlib.pyplot as plt
+import textwrap
+from datetime import datetime
 
-st.set_page_config(page_title="Causas de la Corrupción en Perú", layout="centered")
+st.set_page_config(page_title="Causas de la corrupción en Perú", layout="wide")
 
-st.title("Causas principales de la corrupción en Perú")
-st.markdown(
-    "Esta aplicación resume las principales causas estructurales y coyunturales de la corrupción en Perú. "
-    "Los apartados ofrecen explicaciones breves y recursos para profundizar (bibliografía recomendada)."
-)
+TITLE = "Causas principales de la corrupción en Perú"
 
-# Data: simplified causal factors and short metadata (resúmenes para la app)
-causas = [
-    {
-        "clave": "Debilidad institucional",
-        "detalle": (
-            "Órganos con baja capacidad técnica y controles internos insuficientes; déficits en la fiscalización "
-            "y en la independencia de poderes que facilitan prácticas irregulares."
-        ),
-    },
-    {
-        "clave": "Captura del Estado / Clientelismo",
-        "detalle": (
-            "Empresas o grupos políticos que influyen para obtener contratos, favores o impunidad; redes clientelares "
-            "y prácticas de nepotismo."
-        ),
-    },
-    {
-        "clave": "Opacidad en la contratación pública",
-        "detalle": (
-            "Procesos de contratación poco transparentes, falta de competencia real y uso de adjudicaciones directas o "
-            "contratos sin supervisión adecuada, especialmente en obra pública."
-        ),
-    },
-    {
-        "clave": "Impunidad y debilidad del sistema judicial",
-        "detalle": (
-            "Procesos judiciales lentos, sanciones insuficientes y problemas de independencia que reducen el riesgo percibido "
-            "de ser sancionado por actos corruptos."
-        ),
-    },
-    {
-        "clave": "Desigualdad y exclusión social",
-        "detalle": (
-            "Poblaciones marginadas con menor acceso a servicios y representación política; la desigualdad favorece prácticas "
-            "informales y rent-seeking."
-        ),
-    },
-    {
-        "clave": "Cultura de la impunidad y normalización",
-        "detalle": (
-            "Aceptación social de prácticas corruptas como parte del comercio cotidiano o la política; baja denuncia ciudadana."
-        ),
-    },
+st.title(TITLE)
+st.markdown("""
+Esta aplicación muestra un resumen de las principales causas estructurales y prácticas que favorecen la corrupción en Perú, junto con propuestas de intervención y enlaces para documentación adicional (puedes añadir tus propias fuentes más adelante).
+
+**Nota:** Esta app proporciona un resumen cualitativo (no numérico). Si quieres que incorpore fuentes concretas o datos estadísticos, dime y los incluyo.
+""")
+
+# Sidebar: opciones
+st.sidebar.header("Opciones")
+view_mode = st.sidebar.radio("Ver: ", ["Resumen", "Causas detalladas", "Intervenciones", "Descargar"])
+
+# Contenido fijo: causas resumidas
+causas_resumen = [
+    ("Instituciones débiles", "Baja capacidad institucional en algunos organismos públicos para prevenir, investigar y sancionar conductas corruptas."),
+    ("Impunidad y debilidad del sistema judicial", "Procesos lentos, falta de independencia y recursos en el sistema judicial que reducen el riesgo percibido de sanción."),
+    ("Falta de transparencia", "Acceso limitado a información pública, registros de contratación y presupuestos que dificulta la fiscalización ciudadana."),
+    ("Financiamiento político opaco", "Donaciones y financiamiento de campañas con control insuficiente, lo que puede crear conflictos de interés.") ,
+    ("Clientelismo y redes informales", "Prácticas de intercambio de favores entre políticos y grupos locales que priorizan beneficios personales o de grupo sobre el interés público."),
+    ("Bajos salarios y precariedad laboral en el sector público", "Remuneraciones insuficientes que pueden aumentar la vulnerabilidad frente a sobornos."),
+    ("Regulación compleja y burocracia", "Reglas excesivas o poco claras que facilitan sobornos para agilizar trámites."),
+    ("Contrataciones públicas opacas", "Falta de competencia real en licitaciones, proveedores vinculados a funcionarios, y debilidades en control y auditoría."),
+    ("Economía informal", "Amplia informalidad que reduce trazabilidad y favorece conductas no reguladas."),
+    ("Débil participación ciudadana y educación cívica", "Menor capacidad de la sociedad civil para exigir rendición de cuentas y ejercer control social.")
 ]
 
-# Interactive list
-st.header("Causas (interactivas)")
-for c in causas:
-    with st.expander(c['clave']):
-        st.write(c['detalle'])
-        st.write("Ejemplos (resumidos):")
-        if c['clave'] == "Debilidad institucional":
-            st.write("- Falta de capacidad técnica en entidades públicas; recursos limitados de control interno.")
-        elif c['clave'] == "Captura del Estado / Clientelismo":
-            st.write("- Redes que influyen en asignación de contratos y cargos públicos.")
-        elif c['clave'] == "Opacidad en la contratación pública":
-            st.write("- Adjudicaciones sin licitación; subcontratos con empresas vinculadas.")
-        elif c['clave'] == "Impunidad y debilidad del sistema judicial":
-            st.write("- Casos emblemáticos con sanciones débiles o procesos eternos.")
-        elif c['clave'] == "Desigualdad y exclusión social":
-            st.write("- Poblaciones que recurren a intermediarios informales para acceder a servicios.")
-        elif c['clave'] == "Cultura de la impunidad y normalización":
-            st.write('- Baja denuncia y aceptación de pagos informales como "costumbre".')
+intervenciones = [
+    ("Fortalecimiento institucional", "Invertir en capacidades técnicas, recursos humanos y tecnologías en entidades de control y prevención."),
+    ("Independencia y eficacia judicial", "Reformas que aumenten independencia, formación y recursos del sistema de justicia y fiscales."),
+    ("Mayor transparencia y datos abiertos", "Publicación proactiva de contratos, compras públicas, y ejecución presupuestal en formatos reutilizables."),
+    ("Regulación del financiamiento de campañas", "Límites claros, registros públicos y sanciones para financiamiento irregular."),
+    ("Modernización de compras públicas", "Plataformas electrónicas y auditorías en tiempo real para reducir discrecionalidad."),
+    ("Políticas contra el clientelismo", "Promover mecanismos de contratación local transparentes y participación ciudadana en decisiones públicas."),
+    ("Programas de prevención y formación ética", "Capacitación en integridad para servidores públicos y campañas públicas de concienciación."),
+    ("Salarios y condiciones laborales", "Mejorar incentivos y condiciones para reducir la tentación de prácticas corruptas."),
+    ("Fortalecer la sociedad civil", "Apoyar ONG, medios independientes y plataformas de denuncia segura."),
+]
 
-# Small visual: simplified CPI score and ranking (example numbers)
-st.header("Indicador de referencia (ejemplo)")
-st.markdown(
-    "A modo ilustrativo incluimos el índice de percepción de corrupción (CPI) general y una comparación regional sintetizada. "
-    "Estos valores son ilustrativos y deben actualizarse desde fuentes oficiales para análisis riguroso."
-)
+# Funciones auxiliares
 
-cpi_df = pd.DataFrame({
-    'País': ['Perú', 'Promedio América Latina', 'Chile', 'Colombia'],
-    'CPI_score': [31, 40, 67, 39],
-})
+def render_list(items):
+    for title, desc in items:
+        st.subheader(title)
+        st.write(desc)
 
-st.dataframe(cpi_df)
 
-# Plot
-fig, ax = plt.subplots()
-ax.bar(cpi_df['País'], cpi_df['CPI_score'])
-ax.set_ylabel('CPI (0 = muy corrupto, 100 = muy limpio)')
-ax.set_ylim(0,100)
-ax.set_title('Índice de Percepción de Corrupción (ejemplo)')
-for i, v in enumerate(cpi_df['CPI_score']):
-    ax.text(i, v+1, str(v), ha='center')
-st.pyplot(fig)
+def generar_markdown_resumen():
+    now = datetime.utcnow().strftime("%Y-%m-%d %H:%M UTC")
+    md = [f"# {TITLE}", f"_Generado: {now}_", "\n## Resumen de causas\n"]
+    for t, d in causas_resumen:
+        md.append(f"### {t}\n{d}\n")
+    md.append("\n## Intervenciones sugeridas\n")
+    for t, d in intervenciones:
+        md.append(f"### {t}\n{d}\n")
+    md.append("\n> Puedes añadir referencias aquí (por ejemplo: Transparencia Internacional, ONGs nacionales, informes de auditoría, etc.)")
+    return "\n".join(md)
 
-# Short diagnosis & recomendaciones
-st.header("Diagnóstico breve y recomendaciones")
-st.markdown(
-    "**Diagnóstico**: la corrupción en Perú responde a una combinación de factores estructurales (desigualdad, captura del Estado, opacidad) "
-    "y fallas operativas (contratación pública, controles débiles, impunidad).\n\n"
-    "**Recomendaciones (resumidas)**:\n"
-    "1. Fortalecer controles internos y capacidades técnicas en entidades públicas.\n"
-    "2. Aumentar la transparencia en la contratación pública (sumar contratación electrónica y contratación abierta).\n"
-    "3. Mejorar independencia y recursos del sistema fiscal y judicial.\n"
-    "4. Políticas de inclusión y reducción de desigualdades que limiten incentivos para prácticas informales.\n"
-    "5. Campañas públicas para cambiar normas sociales sobre corrupción y facilitar denuncias protegidas."
-)
+# Vistas
+if view_mode == "Resumen":
+    st.header("Resumen ejecutivo")
+    cols = st.columns([2,1])
+    with cols[0]:
+        st.markdown("Una síntesis de las causas estructurales y prácticas que alimentan la corrupción en Perú. A la derecha encontrarás una lista rápida de factores.")
+        render_list(causas_resumen[:6])
+    with cols[1]:
+        st.markdown("**Lista rápida de factores**")
+        for i, (t, _) in enumerate(causas_resumen, 1):
+            st.write(f"{i}. {t}")
 
-# Export summary
-st.header("Exportar resumen")
-summary_text = "\n".join([f"- {c['clave']}: {c['detalle']}" for c in causas])
-if st.button('Copiar resumen al portapapeles (navegador)'):
-    st.write('Usa Ctrl+C en el cuadro siguiente:')
-    st.code(summary_text)
+elif view_mode == "Causas detalladas":
+    st.header("Causas detalladas")
+    for title, desc in causas_resumen:
+        with st.expander(title):
+            st.write(desc)
+            st.markdown("**Posibles señales**: Contrataciones opacas, demora en sentencias, concentraci\u00f3n de poder, etc.")
+            st.markdown("**Efectos**: pérdida de confianza, menor inversión, desigualdad ampliada.")
 
-st.download_button('Descargar resumen (.txt)', summary_text, file_name='resumen_causas_corrupcion_peru.txt')
+elif view_mode == "Intervenciones":
+    st.header("Intervenciones y recomendaciones")
+    for title, desc in intervenciones:
+        st.markdown(f"#### {title}")
+        st.write(desc)
+        st.markdown("**Actores clave**: Estado, sociedad civil, sector privado, organismos internacionales.")
 
-# Sources
-st.caption('Fuentes recomendadas: Transparency International (CPI), World Bank, estudios académicos sobre corrupción en Perú y reportes periodísticos investigativos.')
+elif view_mode == "Descargar":
+    st.header("Descargar resumen como Markdown")
+    md = generar_markdown_resumen()
+    st.download_button("Descargar .md", data=md, file_name="resumen_causas_corrupcion_peru.md", mime="text/markdown")
+    st.info("Puedes copiar el contenido y subirlo a GitHub o integrarlo en un README.md")
 
-st.markdown('---')
-st.caption('Esta app es un resumen informativo: para análisis académico o diagnóstico operacional, consulte los documentos primarios y datos oficiales.')
+# Footer: llamada a la acción
+st.markdown("---")
+st.caption("Si quieres que incorpore referencias concretas (por ejemplo: informes de Transparencia Internacional, comisiones de auditoría o estudios académicos), indícalo y los añadiré sin inventar cifras.")
+
+# Fin de la app
+
